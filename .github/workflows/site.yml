@@ -22,8 +22,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One deployment at a time, but never cancel one that is already running —
 # GitHub's own Pages guidance, and cancelling is actively wrong here. Merging
@@ -36,7 +34,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-deploy:
+  build:
     # PR events matter only for data-PRs (the pending-updates section);
     # pushes to main and manual dispatch always rebuild.
     if: >-
@@ -44,12 +42,11 @@ jobs:
       contains(join(github.event.pull_request.labels.*.name, ','), 'data:')
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      has_site: ${{ steps.package.outputs.has_site }}
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "24" # npm 11: npm 10 (node 22) cannot install commit-pinned git deps (GitFetcher/Arborist bug)
       - name: build
@@ -71,16 +68,43 @@ jobs:
       # policy rejects (it applies to nested references too). These two steps
       # are exactly what the composite does. (Skipped when the build produced
       # no _site/, e.g. site.enabled=false — a green no-op, per the scaffold.)
-      - name: Package site for Pages
+      - id: package
+        name: Package site for Pages
         if: hashFiles('_site/**') != ''
-        run: tar --dereference --hard-dereference -cvf "$RUNNER_TEMP/artifact.tar" -C _site .
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        run: |
+          tar --dereference --hard-dereference -cvf "$RUNNER_TEMP/artifact.tar" -C _site .
+          echo "has_site=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: hashFiles('_site/**') != ''
         with:
           name: github-pages
           path: ${{ runner.temp }}/artifact.tar
           retention-days: 1
           if-no-files-found: error
+
+  # Separate job from build so runner provisioning creates a natural gap after
+  # upload-artifact finalizes (avoiding GitHub's Twirp ArtifactService listing
+  # race, actions/deploy-pages#451), "Re-run failed jobs" retries deploy without
+  # uploading a duplicate github-pages artifact, and Pages/OIDC write scopes
+  # stay isolated from the build step.
+  deploy:
+    needs: build
+    if: needs.build.outputs.has_site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy-retry.outputs.page_url }}
+    steps:
       - id: deploy
-        if: hashFiles('_site/**') != ''
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Wait for artifact visibility before retry
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - id: deploy-retry
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
