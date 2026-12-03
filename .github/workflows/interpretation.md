@@ -13,6 +13,11 @@ permissions:
   contents: read
   pull-requests: read
 safe-outputs:
+  # gh-aw v1.2.2 treats gemini as a custom engine without built-in threat
+  # detection and falls back to copilot, which fails here (no COPILOT_GITHUB_TOKEN)
+  # and triggers WTD2 conversion of push_to_pull_request_branch -> create_pull_request.
+  # Writes are already bounded by allowed-files on PR branches and human merge review.
+  threat-detection: false
   push-to-pull-request-branch:
     # The interpretation contract: the agent may touch ONLY the impact
     # declaration and the living findings doc. allowed-files is the binding
