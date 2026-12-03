@@ -6,6 +6,7 @@ on:
 model: gemini-3.1-flash-lite
 engine:
   id: gemini
+max-turns: 20
 timeout-minutes: 15
 permissions:
   contents: read
@@ -35,9 +36,11 @@ address their request with changes on the PR branch, or explain why you can't.
 
 ## Guard
 
-Check the pull request's labels. If this is not a pull request, or it has no
-label starting with `data:`, reply (add-comment) that `/resolve` only applies
-to data-PRs, and stop. Otherwise the part after `data:` is the **descriptor**.
+Check the pull request's labels using the mounted `github` CLI (run
+`github --help` or `github get_pull_request --help` via shell). If this is not
+a pull request, or it has no label starting with `data:`, reply (add-comment)
+that `/resolve` only applies to data-PRs, and stop. Otherwise the part after
+`data:` is the **descriptor**.
 
 ## The request
 

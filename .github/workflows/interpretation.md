@@ -2,12 +2,20 @@
 description: "Interpretation step: write the impact declaration for a new data edition onto its data-PR"
 on:
   pull_request:
-    types: [opened, reopened]
+    types: [labeled, reopened]
   bots:
     - continuous-research-bot
+# Mechanical data:-label gate: proposeDataPR opens the PR first and attaches
+# data:<descriptor> ~1s later, so gating on `opened` would skip every data-PR.
+# Triggering on `labeled` (filtered to data:*) catches new data-PRs without
+# running on non-data PRs or unrelated later labels; `reopened` supports retries.
+if: >-
+  (github.event.action == 'labeled' && startsWith(github.event.label.name, 'data:')) ||
+  (github.event.action == 'reopened' && contains(join(github.event.pull_request.labels.*.name, ','), 'data:'))
 model: gemini-3.1-flash-lite
 engine:
   id: gemini
+max-turns: 20
 timeout-minutes: 15
 permissions:
   contents: read
@@ -38,9 +46,11 @@ the **impact declaration**: what the new edition means for the existing claims.
 
 ## Guard
 
-First check the triggering pull request's labels. If it has no label starting
-with `data:`, stop immediately and do nothing. Otherwise, the part after
-`data:` is the **descriptor** (e.g. `btcusd-2026-06-30`).
+First check the triggering pull request's labels using the mounted `github` CLI
+(run `github --help` or `github get_pull_request --help` via shell — do not dump
+large git diffs). If it has no label starting with `data:`, stop immediately and
+do nothing. Otherwise, the part after `data:` is the **descriptor** (e.g.
+`btcusd-2026-06-30`).
 
 ## Read
 
