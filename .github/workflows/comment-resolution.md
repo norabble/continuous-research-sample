@@ -6,11 +6,17 @@ on:
 model: gemini-3.1-flash-lite
 engine:
   id: gemini
+max-turns: 20
 timeout-minutes: 15
 permissions:
   contents: read
   pull-requests: read
 safe-outputs:
+  # gh-aw v1.2.2 treats gemini as a custom engine without built-in threat
+  # detection and falls back to copilot, which fails here (no COPILOT_GITHUB_TOKEN)
+  # and triggers WTD2 conversion of push_to_pull_request_branch -> create_pull_request.
+  # Writes are already bounded by allowed-files on PR branches and human merge review.
+  threat-detection: false
   push-to-pull-request-branch:
     # Same contract as interpretation: the agent may touch ONLY the impact
     # declarations and the living findings doc.
@@ -30,9 +36,11 @@ address their request with changes on the PR branch, or explain why you can't.
 
 ## Guard
 
-Check the pull request's labels. If this is not a pull request, or it has no
-label starting with `data:`, reply (add-comment) that `/resolve` only applies
-to data-PRs, and stop. Otherwise the part after `data:` is the **descriptor**.
+Check the pull request's labels using the mounted `github` CLI (run
+`github --help` or `github get_pull_request --help` via shell). If this is not
+a pull request, or it has no label starting with `data:`, reply (add-comment)
+that `/resolve` only applies to data-PRs, and stop. Otherwise the part after
+`data:` is the **descriptor**.
 
 ## The request
 
