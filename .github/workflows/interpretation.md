@@ -11,7 +11,7 @@ on:
 # Gating on head.ref (`data/<descriptor>`, set by branchFor()) is present on
 # `opened`, skips all non-data PRs at 0 token cost, and satisfies the bot check.
 if: startsWith(github.event.pull_request.head.ref, 'data/')
-model: gemini-3.1-flash-lite
+model: gemini-3.5-flash-lite
 engine:
   id: gemini
 max-turns: 20
