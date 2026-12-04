@@ -14,7 +14,7 @@ if: startsWith(github.event.pull_request.head.ref, 'data/')
 model: gemini-3.5-flash-lite
 engine:
   id: gemini
-max-turns: 20
+max-turns: 35
 timeout-minutes: 15
 permissions:
   contents: read
@@ -45,18 +45,21 @@ the **impact declaration**: what the new edition means for the existing claims.
 
 ## Guard
 
-First check the triggering pull request's labels using the mounted `github` CLI
-(run `github --help` or `github get_pull_request --help` via shell — do not dump
-large git diffs). If it has no label starting with `data:`, stop immediately and
-do nothing. Otherwise, the part after `data:` is the **descriptor** (e.g.
-`btcusd-2026-06-30`).
+First check the triggering pull request's labels via shell using the mounted
+`github` CLI in JSON argument mode:
+`github pull_request_read '{"method":"get","owner":"<owner>","repo":"<repo>","pullNumber":<number>}'`
+(do not dump large git diffs). If it has no label starting with `data:`, stop
+immediately and do nothing. Otherwise, the part after `data:` is the
+**descriptor** (e.g. `btcusd-2026-06-30`).
 
 ## Read
 
 Check out the PR's branch. Read:
 
 1. `data/btcusd/<descriptor>.json` — the new edition's metrics (close, 7-day
-   moving average, close-vs-MA %, MA trend, recent closes).
+   moving average, close-vs-MA %, MA trend, recent closes). Because `data/` is
+   gitignored, read it via shell (`cat data/btcusd/<descriptor>.json`) rather
+   than file-reading tools.
 2. `findings.md` — the living prose. Each claim paragraph is followed by an
    invisible HTML-comment annotation. Its inner content has this form (the
    line in the file is wrapped as an HTML comment):
