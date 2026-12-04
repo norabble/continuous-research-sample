@@ -6,7 +6,7 @@ on:
 model: gemini-3.5-flash-lite
 engine:
   id: gemini
-max-turns: 20
+max-turns: 35
 timeout-minutes: 15
 permissions:
   contents: read
@@ -36,11 +36,12 @@ address their request with changes on the PR branch, or explain why you can't.
 
 ## Guard
 
-Check the pull request's labels using the mounted `github` CLI (run
-`github --help` or `github get_pull_request --help` via shell). If this is not
-a pull request, or it has no label starting with `data:`, reply (add-comment)
-that `/resolve` only applies to data-PRs, and stop. Otherwise the part after
-`data:` is the **descriptor**.
+Check the pull request's labels via shell using the mounted `github` CLI in JSON
+argument mode:
+`github pull_request_read '{"method":"get","owner":"<owner>","repo":"<repo>","pullNumber":<number>}'`.
+If this is not a pull request, or it has no label starting with `data:`, reply
+(add-comment) that `/resolve` only applies to data-PRs, and stop. Otherwise the
+part after `data:` is the **descriptor**.
 
 ## The request
 
@@ -52,8 +53,8 @@ The request is everything after `/resolve`. The reviewer is asking for a
 change to the edition's **interpretation** — e.g. rephrase or re-hedge a
 claim, correct an arithmetic slip, expand the impact declaration's
 justification, or reconcile the findings text with the edition artifact
-(`data/btcusd/<descriptor>.json`). Read the PR's existing discussion if more
-context is needed.
+(`data/btcusd/<descriptor>.json` — `data/` is gitignored, so read it via shell
+`cat`). Read the PR's existing discussion if more context is needed.
 
 ## Act
 
