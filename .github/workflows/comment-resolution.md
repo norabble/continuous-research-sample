@@ -3,7 +3,7 @@ description: "Comment resolution: address a reviewer's /resolve request on a dat
 on:
   slash_command:
     name: resolve
-model: gemini-3.1-flash-lite
+model: gemini-3.5-flash-lite
 engine:
   id: gemini
 max-turns: 20
