@@ -81,6 +81,11 @@ async function main() {
   // Deterministic test mode (the original walking-skeleton behavior).
   const override = process.env.SAMPLE_DESCRIPTOR?.trim();
   if (override) {
+    if (!/^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$/.test(override)) {
+      throw new Error(
+        `Invalid SAMPLE_DESCRIPTOR ${JSON.stringify(override)} — expected /^[a-z0-9][a-z0-9._-]*[a-z0-9]$/`,
+      );
+    }
     const artifactPath = `data/btcusd/${override}.json`;
     const payload = `${JSON.stringify(
       { descriptor: override, note: "placeholder edition (deterministic skeleton)" },
