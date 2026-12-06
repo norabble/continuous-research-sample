@@ -1,13 +1,12 @@
 name: test
 
-# node:test suite. Runs on any PR touching sensor code — including the
-# repair agent's fix PR, where it is the mechanical half of the review.
+# node:test suite (~5s). Runs on every PR so `test` can be enforced as a
+# required status check in the protect-main ruleset without blocking data-PRs.
 on:
   push:
     branches: [main]
     paths: ["sensor*.mjs", "scripts/**", ".github/workflows/test.yml"]
   pull_request:
-    paths: ["sensor*.mjs", "scripts/**"]
 
 permissions:
   contents: read
