@@ -1,0 +1,12 @@
+{
+  "schema": "continuous-research/provenance@v2",
+  "descriptor": "btcusd-2026-12-21",
+  "sources": [
+    {
+      "id": "btcusd-2026-12-21",
+      "resource": "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=20"
+    }
+  ],
+  "retrievedAt": "2026-12-22T06:53:23.486Z",
+  "hash": "sha256:3758f7de13fdfc0d8cb1e17a942e248bf1bd2499fcc1ef280c2b0afba5f59fec"
+}
